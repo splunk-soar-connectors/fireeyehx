@@ -102,16 +102,24 @@ class FireeyeHxConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, FIREEYEHX_VALID_INT_MSG.format(param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, FIREEYEHX_VALID_INT_MSG.format(param=key)
+                    ), None
 
                 parameter = int(parameter)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, FIREEYEHX_VALID_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, FIREEYEHX_VALID_INT_MSG.format(param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, FIREEYEHX_NON_NEG_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, FIREEYEHX_NON_NEG_INT_MSG.format(param=key)
+                ), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, FIREEYEHX_NON_NEG_NON_ZERO_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, FIREEYEHX_NON_NEG_NON_ZERO_INT_MSG.format(param=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -130,7 +138,10 @@ class FireeyeHxConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, f"Status Code {response.status_code}. Empty response and no information in the header."),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status Code {response.status_code}. Empty response and no information in the header.",
+            ),
             None,
         )
 
@@ -162,14 +173,21 @@ class FireeyeHxConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             error_msg = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {error_msg}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {error_msg}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -187,7 +205,12 @@ class FireeyeHxConnector(BaseConnector):
             os.makedirs(local_dir)
         except Exception as e:
             error_msg = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to create temporary vault folder. {error_msg}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to create temporary vault folder. {error_msg}"
+                ),
+                None,
+            )
 
         zip_file_path = os.path.join(local_dir, "acquisition.zip")
 
@@ -203,7 +226,12 @@ class FireeyeHxConnector(BaseConnector):
 
             except Exception as e:
                 error_msg = self._get_error_message_from_exception(e)
-                return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to write zip file to disk. Error: {error_msg}"), None)
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR, f"Unable to write zip file to disk. Error: {error_msg}"
+                    ),
+                    None,
+                )
 
             try:
                 zip_object = ZipFile(zip_file_path)
@@ -222,7 +250,11 @@ class FireeyeHxConnector(BaseConnector):
                         self.save_progress(f"Exception: {e}. Trying fallback..")
                         error_msg = self._get_error_message_from_exception(e)
                         return RetVal(
-                            action_result.set_status(phantom.APP_ERROR, f"Unable to extract items from zip file. Error: {error_msg}"), None
+                            action_result.set_status(
+                                phantom.APP_ERROR,
+                                f"Unable to extract items from zip file. Error: {error_msg}",
+                            ),
+                            None,
                         )
 
             try:
@@ -231,32 +263,62 @@ class FireeyeHxConnector(BaseConnector):
                     metadata = json.load(f)
                 target_filename = os.path.basename(str(metadata["req_filename"]))
                 if not target_filename or not target_filename.strip("."):
-                    return RetVal(action_result.set_status(phantom.APP_ERROR, "Invalid acquisition filename"), None)
+                    return RetVal(
+                        action_result.set_status(phantom.APP_ERROR, "Invalid acquisition filename"),
+                        None,
+                    )
                 full_target_path = os.path.realpath(os.path.join(local_dir, f"{target_filename}_"))
                 if os.path.dirname(full_target_path) != os.path.realpath(local_dir):
-                    return RetVal(action_result.set_status(phantom.APP_ERROR, "Invalid acquisition file path"), None)
+                    return RetVal(
+                        action_result.set_status(
+                            phantom.APP_ERROR, "Invalid acquisition file path"
+                        ),
+                        None,
+                    )
                 self.save_progress(f"Got 'full_target_path': {full_target_path}")
 
             except Exception as e:
                 error_msg = self._get_error_message_from_exception(e)
-                return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to find target filename. Error: {error_msg}"), None)
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR, f"Unable to find target filename. Error: {error_msg}"
+                    ),
+                    None,
+                )
 
             try:
                 success, message, vault_id = ph_rules.vault_add(
-                    file_location=full_target_path, container=self.get_container_id(), file_name=target_filename
+                    file_location=full_target_path,
+                    container=self.get_container_id(),
+                    file_name=target_filename,
                 )
-                self.debug_print(f"vault_add results: success: {success}, message: {message}, vault_id: {vault_id}")
+                self.debug_print(
+                    f"vault_add results: success: {success}, message: {message}, vault_id: {vault_id}"
+                )
             except Exception as e:
                 error_msg = self._get_error_message_from_exception(e)
-                return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to store file in Phantom Vault. Error: {error_msg}"), None)
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR,
+                        f"Unable to store file in Phantom Vault. Error: {error_msg}",
+                    ),
+                    None,
+                )
 
             if not success:
-                return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error: Unable to add the file to vault. {message}"), None)
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR, f"Error: Unable to add the file to vault. {message}"
+                    ),
+                    None,
+                )
 
             return RetVal(phantom.APP_SUCCESS, vault_id)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -312,7 +374,9 @@ class FireeyeHxConnector(BaseConnector):
         message = "HX Auth Failed, please confirm username and password"
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, headers, params=None, data=None, method="get"):
+    def _make_rest_call(
+        self, endpoint, action_result, headers, params=None, data=None, method="get"
+    ):
         config = self.get_config()
 
         resp_json = None
@@ -320,14 +384,18 @@ class FireeyeHxConnector(BaseConnector):
         try:
             request_func = getattr(self.session, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         hx_url = config.get("hx_hostname").rstrip("/")
 
         hx_port = config.get("hx_port")
         # Integer validation for 'hx_port' configuration parameter
-        ret_val, hx_port = self._validate_integer(action_result, hx_port, "'HX Port' configuration", allow_zero=True)
+        ret_val, hx_port = self._validate_integer(
+            action_result, hx_port, "'HX Port' configuration", allow_zero=True
+        )
         if phantom.is_fail(ret_val):
             return RetVal(action_result.get_status(), resp_json)
 
@@ -335,7 +403,14 @@ class FireeyeHxConnector(BaseConnector):
 
         if ".zip" in url:
             try:
-                r = request_func(url, json=data, headers=headers, verify=self._verify_server_cert, params=params, stream=True)
+                r = request_func(
+                    url,
+                    json=data,
+                    headers=headers,
+                    verify=self._verify_server_cert,
+                    params=params,
+                    stream=True,
+                )
             except Exception as e:
                 error_msg = self._get_error_message_from_exception(e)
                 self.debug_print(self._get_error_message_from_exception(error_msg))
@@ -349,7 +424,9 @@ class FireeyeHxConnector(BaseConnector):
 
         else:
             try:
-                r = request_func(url, json=data, headers=headers, verify=self._verify_server_cert, params=params)
+                r = request_func(
+                    url, json=data, headers=headers, verify=self._verify_server_cert, params=params
+                )
             except Exception as e:
                 error_msg = self._get_error_message_from_exception(e)
                 self.debug_print(self._get_error_message_from_exception(error_msg))
@@ -363,7 +440,9 @@ class FireeyeHxConnector(BaseConnector):
 
         return self._process_response(r, action_result)
 
-    def hx_auth_make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, method="get"):
+    def hx_auth_make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, data=None, method="get"
+    ):
         config = self.get_config()
 
         hx_username = config.get("hx_username")
@@ -373,27 +452,48 @@ class FireeyeHxConnector(BaseConnector):
         try:
             request_func = getattr(self.session, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         hx_url = config.get("hx_hostname").rstrip("/")
 
         hx_port = config.get("hx_port")
         # Integer validation for 'hx_port' configuration parameter
-        ret_val, hx_port = self._validate_integer(action_result, hx_port, "'HX Port' configuration", allow_zero=True)
+        ret_val, hx_port = self._validate_integer(
+            action_result, hx_port, "'HX Port' configuration", allow_zero=True
+        )
         if phantom.is_fail(ret_val):
             return RetVal(action_result.get_status(), resp_json)
 
         url = f"{hx_url}:{hx_port}{endpoint}"
         self.save_progress("HX Auth: Execute REST Call")
         try:
-            r = request_func(url, auth=(hx_username, hx_password), json=data, headers=headers, verify=self._verify_server_cert, params=params)
+            r = request_func(
+                url,
+                auth=(hx_username, hx_password),
+                json=data,
+                headers=headers,
+                verify=self._verify_server_cert,
+                params=params,
+            )
         except requests.exceptions.InvalidURL as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, FIREEYEHX_ERR_INVALID_URL.format(url=url)), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, FIREEYEHX_ERR_INVALID_URL.format(url=url)
+                ),
+                resp_json,
+            )
         except requests.exceptions.InvalidSchema as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, FIREEYEHX_ERR_INVALID_SCHEMA.format(url=url)), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, FIREEYEHX_ERR_INVALID_SCHEMA.format(url=url)
+                ),
+                resp_json,
+            )
         except Exception as e:
             error_msg = self._get_error_message_from_exception(e)
             self.debug_print(self._get_error_message_from_exception(error_msg))
@@ -435,7 +535,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -464,7 +566,9 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=params, headers=token_header, method="get")
+        ret_val, response = self._make_rest_call(
+            hx_uri, action_result, params=params, headers=token_header, method="get"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -486,7 +590,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -522,7 +628,14 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=None, headers=token_header, data=file_acq_data, method="post")
+        ret_val, response = self._make_rest_call(
+            hx_uri,
+            action_result,
+            params=None,
+            headers=token_header,
+            data=file_acq_data,
+            method="post",
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -543,7 +656,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -568,7 +683,9 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token, "Accept": "application/json"}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=search_data, headers=token_header)
+        ret_val, response = self._make_rest_call(
+            hx_uri, action_result, params=search_data, headers=token_header
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -589,7 +706,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -610,7 +729,9 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=None, headers=token_header, method="get")
+        ret_val, response = self._make_rest_call(
+            hx_uri, action_result, params=None, headers=token_header, method="get"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -631,7 +752,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -651,7 +774,9 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token, "Accept": "application/octet-stream"}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=None, headers=token_header, method="get")
+        ret_val, response = self._make_rest_call(
+            hx_uri, action_result, params=None, headers=token_header, method="get"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -669,7 +794,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -695,7 +822,14 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=None, headers=token_header, data=triage_acq_data, method="post")
+        ret_val, response = self._make_rest_call(
+            hx_uri,
+            action_result,
+            params=None,
+            headers=token_header,
+            data=triage_acq_data,
+            method="post",
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -722,7 +856,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -743,7 +879,9 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=None, headers=token_header, method="get")
+        ret_val, response = self._make_rest_call(
+            hx_uri, action_result, params=None, headers=token_header, method="get"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -767,7 +905,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -788,7 +928,9 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=None, headers=token_header, method="post")
+        ret_val, response = self._make_rest_call(
+            hx_uri, action_result, params=None, headers=token_header, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -810,7 +952,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -831,7 +975,9 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=None, headers=token_header, method="get")
+        ret_val, response = self._make_rest_call(
+            hx_uri, action_result, params=None, headers=token_header, method="get"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -849,7 +995,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -870,7 +1018,9 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=None, headers=token_header, method="delete")
+        ret_val, response = self._make_rest_call(
+            hx_uri, action_result, params=None, headers=token_header, method="delete"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -888,7 +1038,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -910,7 +1062,14 @@ class FireeyeHxConnector(BaseConnector):
         contain_data = {"state": "contain"}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=None, headers=token_header, data=contain_data, method="patch")
+        ret_val, response = self._make_rest_call(
+            hx_uri,
+            action_result,
+            params=None,
+            headers=token_header,
+            data=contain_data,
+            method="patch",
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -932,7 +1091,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -954,7 +1115,9 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token, "Accept": "application/json"}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=search_data, headers=token_header)
+        ret_val, response = self._make_rest_call(
+            hx_uri, action_result, params=search_data, headers=token_header
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -973,7 +1136,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -999,7 +1164,9 @@ class FireeyeHxConnector(BaseConnector):
         stop = False
         while not stop:
             # make rest call
-            ret_val, response = self._make_rest_call(hx_uri, action_result, params=search_data, headers=token_header)
+            ret_val, response = self._make_rest_call(
+                hx_uri, action_result, params=search_data, headers=token_header
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -1028,7 +1195,9 @@ class FireeyeHxConnector(BaseConnector):
 
         self.save_progress("Auth Token Starting")
         hx_uri = "/hx/api/v3/token"
-        ret_val, response = self.hx_auth_make_rest_call(hx_uri, action_result, params=None, headers=None)
+        ret_val, response = self.hx_auth_make_rest_call(
+            hx_uri, action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1049,7 +1218,9 @@ class FireeyeHxConnector(BaseConnector):
         token_header = {"x-feapi-token": fe_auth_token, "Accept": "application/json"}
 
         # make rest call
-        ret_val, response = self._make_rest_call(hx_uri, action_result, params=None, headers=token_header, method="get")
+        ret_val, response = self._make_rest_call(
+            hx_uri, action_result, params=None, headers=token_header, method="get"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
