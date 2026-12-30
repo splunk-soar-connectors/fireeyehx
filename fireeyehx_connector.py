@@ -30,7 +30,7 @@ from phantom.base_connector import BaseConnector
 from phantom.vault import Vault
 from requests.adapters import HTTPAdapter, Retry
 
-from fireeyehx_consts import *
+import fireeyehx_consts as consts
 from fireeyehx_path import quote_hx_identifier
 
 
@@ -70,7 +70,7 @@ class FireeyeHxConnector(BaseConnector):
         :return: error message
         """
         error_code = None
-        error_msg = ERR_MSG_UNAVAILABLE
+        error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
             if hasattr(e, "args"):
@@ -103,22 +103,22 @@ class FireeyeHxConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, FIREEYEHX_VALID_INT_MSG.format(param=key)
+                        phantom.APP_ERROR, consts.FIREEYEHX_VALID_INT_MSG.format(param=key)
                     ), None
 
                 parameter = int(parameter)
             except Exception:
                 return action_result.set_status(
-                    phantom.APP_ERROR, FIREEYEHX_VALID_INT_MSG.format(param=key)
+                    phantom.APP_ERROR, consts.FIREEYEHX_VALID_INT_MSG.format(param=key)
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, FIREEYEHX_NON_NEG_INT_MSG.format(param=key)
+                    phantom.APP_ERROR, consts.FIREEYEHX_NON_NEG_INT_MSG.format(param=key)
                 ), None
             if not allow_zero and parameter == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, FIREEYEHX_NON_NEG_NON_ZERO_INT_MSG.format(param=key)
+                    phantom.APP_ERROR, consts.FIREEYEHX_NON_NEG_NON_ZERO_INT_MSG.format(param=key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -417,7 +417,7 @@ class FireeyeHxConnector(BaseConnector):
                 return RetVal(
                     action_result.set_status(
                         phantom.APP_ERROR,
-                        FIREEYEHX_ERR_CONNECTING_TO_SERVER.format(error=error_msg),
+                        consts.FIREEYEHX_ERR_CONNECTING_TO_SERVER.format(error=error_msg),
                     ),
                     resp_json,
                 )
@@ -433,7 +433,7 @@ class FireeyeHxConnector(BaseConnector):
                 return RetVal(
                     action_result.set_status(
                         phantom.APP_ERROR,
-                        FIREEYEHX_ERR_CONNECTING_TO_SERVER.format(error=error_msg),
+                        consts.FIREEYEHX_ERR_CONNECTING_TO_SERVER.format(error=error_msg),
                     ),
                     resp_json,
                 )
@@ -482,7 +482,7 @@ class FireeyeHxConnector(BaseConnector):
             self.debug_print(self._get_error_message_from_exception(e))
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, FIREEYEHX_ERR_INVALID_URL.format(url=url)
+                    phantom.APP_ERROR, consts.FIREEYEHX_ERR_INVALID_URL.format(url=url)
                 ),
                 resp_json,
             )
@@ -490,7 +490,7 @@ class FireeyeHxConnector(BaseConnector):
             self.debug_print(self._get_error_message_from_exception(e))
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, FIREEYEHX_ERR_INVALID_SCHEMA.format(url=url)
+                    phantom.APP_ERROR, consts.FIREEYEHX_ERR_INVALID_SCHEMA.format(url=url)
                 ),
                 resp_json,
             )
@@ -500,7 +500,7 @@ class FireeyeHxConnector(BaseConnector):
             return RetVal(
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    FIREEYEHX_ERR_CONNECTING_TO_SERVER.format(error=error_msg),
+                    consts.FIREEYEHX_ERR_CONNECTING_TO_SERVER.format(error=error_msg),
                 ),
                 resp_json,
             )
@@ -1294,7 +1294,7 @@ class FireeyeHxConnector(BaseConnector):
         if not isinstance(self._state, dict):
             self.debug_print("Resetting the state file with the default format")
             self._state = {"app_version": self.get_app_json().get("app_version")}
-            return self.set_status(phantom.APP_ERROR, FIREEYEHX_STATE_FILE_CORRUPT_ERR)
+            return self.set_status(phantom.APP_ERROR, consts.FIREEYEHX_STATE_FILE_CORRUPT_ERR)
 
         # get the asset config
         config = self.get_config()
