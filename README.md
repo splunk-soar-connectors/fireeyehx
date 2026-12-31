@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 3.0.1 <br>
 Product Vendor: FireEye <br>
 Product Name: FireEye HX <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 FireEye HX Endpoint Security
 

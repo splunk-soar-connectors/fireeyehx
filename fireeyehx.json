@@ -28,8 +28,8 @@
     "utctime_updated": "2026-08-04T00:09:58.647441Z",
     "package_name": "phantom_fireeyehx",
     "main_module": "fireeyehx_connector.py",
-    "min_phantom_version": "5.1.0",
-    "python_version": "3.9, 3.13",
+    "min_phantom_version": "7.0.0",
+    "python_version": "3.13",
     "app_wizard_version": "1.0.0",
     "configuration": {
         "hx_hostname": {
@@ -2890,14 +2890,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "chardet",
-                "input_file": "wheels/shared/chardet-3.0.4-py2.py3-none-any.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {
