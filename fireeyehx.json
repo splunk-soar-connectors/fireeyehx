@@ -24,8 +24,8 @@
         }
     ],
     "license": "Copyright (c) 2018-2026 Splunk Inc.",
-    "app_version": "3.0.1",
-    "utctime_updated": "2026-08-04T00:09:58.647441Z",
+    "app_version": "3.0.2",
+    "utctime_updated": "2026-12-31T04:18:31.752007Z",
     "package_name": "phantom_fireeyehx",
     "main_module": "fireeyehx_connector.py",
     "min_phantom_version": "7.0.0",
