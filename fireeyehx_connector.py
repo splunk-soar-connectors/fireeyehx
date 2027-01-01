@@ -1,4 +1,4 @@
-# File: fireeyehx_connector.py
+# This source file is fireeyehx_connector.py.
 #
 # Copyright (c) 2018-2026 Splunk Inc.
 #
@@ -221,7 +221,6 @@ class FireeyeHxConnector(BaseConnector):
             try:
                 with open(zip_file_path, "wb") as f:
                     f.write(r.content)
-                    # shutil.copyfileobj(r.raw, f)
                 self.save_progress("Wrote the content into zip file")
 
             except Exception as e:
@@ -809,9 +808,6 @@ class FireeyeHxConnector(BaseConnector):
 
         # Starting Get Triage API Call
         agent_id = param["agent_id"]
-
-        # req_timestamp = param.get('req_timestamp')
-        # external_id = param.get('external_id')
 
         triage_acq_data = {}
 
